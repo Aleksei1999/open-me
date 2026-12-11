@@ -181,6 +181,13 @@ const CONFIG = {
   ],
 };
 
+/* =================== УВЕДОМЛЕНИЯ =================== */
+const NOTIFY_URL = 'https://open-me-notify.vercel.app/api/n';   // адрес отправки уведомлений; пусто = выключено
+function track(t){
+  if(!NOTIFY_URL) return;
+  try{ fetch(NOTIFY_URL,{method:'POST',body:t,keepalive:true}).catch(function(){}); }catch(e){}
+}
+
 /* =================== ЛОГИКА =================== */
 const S = document.getElementById('screen');
 const stage = document.getElementById('stage');
@@ -224,7 +231,7 @@ function intro(){
     +'<button class="btn" data-action="start">Поднять занавес</button>'
     +'</div>';
 }
-function start(){ Snd.resume(); updateSndBtn(); Snd.applause(3.2); stage.classList.add('open'); setTimeout(function(){ fade(q1); }, 700); }
+function start(){ track('\u{1F3AD} Подняла занавес'); Snd.resume(); updateSndBtn(); Snd.applause(3.2); stage.classList.add('open'); setTimeout(function(){ fade(q1); }, 700); }
 
 function q1(){ S.innerHTML = dots(0)+'<div class="kicker">Акт первый \u00B7 Дананг</div><h2>Куда отправимся?</h2><p class="lead">Выбери свидание, которое тебе ближе.</p>'+optionsHTML(CONFIG.plays,'play','scrollable'); }
 function qDate(){
@@ -282,7 +289,7 @@ function finalQuestion(){
 function dodge(){
   const m=document.getElementById('maybe'); if(!m) return;
   const phr=["А точно подумать? \u{1F642}","Подумай ещё разок\u2026","Кнопка \u00ABнет\u00BB куда-то делась \u{1F648}"];
-  if(dodged<3){ m.textContent=phr[dodged]; dodged++; }
+  if(dodged<3){ m.textContent=phr[dodged]; dodged++; track('\u{1F648} Тянется к «Дай подумать» ('+dodged+')'); }
   if(dodged>=3){ m.style.transition=".4s"; m.style.opacity="0"; setTimeout(function(){ if(m) m.remove(); },400); }
 }
 
@@ -290,6 +297,7 @@ function choose(key,i){
   Snd.pluck();
   const map={play:'plays',outfit:'outfits',after:'afters',pickup:'pickups'};
   answers[key] = CONFIG[map[key]][i];
+  track({play:'\u{1F4CD} Свидание',outfit:'\u{1F457} Образ',after:'\u2728 После',pickup:'\u{1F697} Встреча'}[key]+': '+answers[key].b);
   if(key==='pickup'){
     if(i===0){ fade(qAddress); } else { answers.address=''; fade(finalQuestion); }
     return;
@@ -309,6 +317,7 @@ function qAddress(){
 function addrNext(){
   const inp=document.getElementById('addrInput');
   answers.address = inp&&inp.value ? inp.value.trim() : '';
+  track('\u{1F3E0} Адрес: '+(answers.address||'не указала'));
   fade(finalQuestion);
 }
 
@@ -324,6 +333,7 @@ function dateNext(){
   const v=inp&&inp.value ? inp.value : null;
   if(v){ answers.date={iso:v, label:fmtFull(parseLocal(v))}; }
   else { answers.date={iso:null, label:'решим вместе'}; }
+  track('\u{1F4C5} Дата: '+answers.date.label);
   fade(qTime);
 }
 function pickTime(el){
@@ -336,6 +346,7 @@ function pickTime(el){
 function timeNext(){
   const inp=document.getElementById('timeInput');
   answers.time = inp&&inp.value ? inp.value : null;
+  track('\u{1F552} Время: '+(answers.time||'не выбрала'));
   fade(q2);
 }
 
@@ -350,6 +361,7 @@ function yes(){
       +'\n\u{1F4C5} Когда: '+whenStr
       +'\n\u{1F457} Образ: '+a.outfit.b+'\n\u2728 После: '+a.after.b+'\n\u{1F4CD} Встреча: '+pickupStr
       +'\n\n— '+CONFIG.name;
+    track('\u{1F49B} СКАЗАЛА ДА!\n\n'+text);
     const ps = a.play.horse ? 'P.S. Лошадям уже немного завидую — столько твоего внимания \u{1F40E}' : 'P.S. Самое красивое в Дананге в этот день — ты';
     const toWhom = CONFIG.fromNameDat || 'мне';
     S.innerHTML =
@@ -383,6 +395,7 @@ function copyText(){
 }
 
 function forwardText(){
+  track('\u{1F48C} Нажала «Отправить ответ»');
   const ta=document.getElementById('ta');
   const txt = ta ? ta.value : '';
   const h=document.getElementById('hint');
@@ -501,6 +514,7 @@ document.addEventListener('click', function(e){
 });
 
 intro();
+track('\u{1F440} Открыла приглашение ('+(/Mobi|Android|iPhone/i.test(navigator.userAgent)?'с телефона':'с компьютера')+')');
 </script>
 </body>
 </html>
